@@ -217,6 +217,12 @@ h1, .bubble, .pass, .note, .chip, .btn, .stamp, .xp-bar, .tog, .arrow, .send-btn
   .main { padding-bottom: 70px; }
 }
 
+/* ── Focus accessibility ── */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
 /* ── Panels (transactions, budget, goals, insights) ── */
 .panel { display: none; flex: 1; overflow-y: auto; padding: 10px 4px; }
 .panel.active { display: flex; flex-direction: column; gap: 12px; }

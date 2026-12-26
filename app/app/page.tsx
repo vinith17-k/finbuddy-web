@@ -232,6 +232,8 @@ function boom() {
 
 function TransactionsPanel({ userId, onUpdate }: { userId: string; onUpdate?: () => void }) {
   const [txns, setTxns] = useState<any[]>([]);
+  const [query, setQuery] = useState("");
+  const [catFilter, setCatFilter] = useState("All");
 
   const load = () => {
     fetch(`${API}/api/transactions/${userId}`)
@@ -252,13 +254,59 @@ function TransactionsPanel({ userId, onUpdate }: { userId: string; onUpdate?: ()
     } catch {}
   };
 
+  const categories = ["All", ...Array.from(new Set(txns.map((t) => t.category).filter(Boolean)))];
+  const filtered = txns.filter((t) => {
+    const matchesCat = catFilter === "All" || t.category === catFilter;
+    const q = query.trim().toLowerCase();
+    const matchesQuery = !q || t.description?.toLowerCase().includes(q) || t.category?.toLowerCase().includes(q);
+    return matchesCat && matchesQuery;
+  });
+
   return (
     <div className="panel active" style={{ gap: 8 }}>
       <div className="section-title">Recent Transactions</div>
-      {txns.length === 0 && (
-        <div style={{ color: "var(--mute)", fontSize: 13 }}>No transactions yet. Chat to log one!</div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search transactions…"
+          aria-label="Search transactions"
+          style={{
+            flex: "1 1 160px",
+            padding: "6px 10px",
+            fontSize: 12,
+            border: "2px solid var(--ink)",
+            background: "var(--paper)",
+            color: "var(--ink)",
+          }}
+        />
+        <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+          {categories.map((c) => (
+            <button
+              key={c}
+              onClick={() => setCatFilter(c)}
+              style={{
+                padding: "4px 8px",
+                fontSize: 11,
+                fontWeight: 700,
+                border: "2px solid var(--ink)",
+                background: catFilter === c ? "var(--acc)" : "var(--paper)",
+                color: catFilter === c ? "#fff" : "var(--ink)",
+                cursor: "pointer",
+              }}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      </div>
+      {filtered.length === 0 && (
+        <div style={{ color: "var(--mute)", fontSize: 13 }}>
+          {txns.length === 0 ? "No transactions yet. Chat to log one!" : "No matching transactions."}
+        </div>
       )}
-      {txns.map((t) => (
+      {filtered.map((t) => (
         <div key={t.id} className="txn-item">
           <div>
             <div style={{ fontWeight: 700, fontSize: 13 }}>{t.description}</div>
@@ -453,12 +501,20 @@ function InsightsPanel({ userId }: { userId: string }) {
 
       <div style={{ background: "var(--paper)", border: "2px solid var(--ink)", padding: 12 }}>
         <div style={{ fontWeight: 700, marginBottom: 8, fontSize: 13 }}>By Category</div>
-        {Object.entries(data.by_category as Record<string, any>).map(([cat, d]: [string, any]) => (
-          <div key={cat} className="insight-stat">
-            <span>{cat} ({d.count} txns)</span>
-            <b>{R(d.total)}</b>
-          </div>
-        ))}
+        {Object.entries(data.by_category as Record<string, any>).map(([cat, d]: [string, any]) => {
+          const pct = data.total_spent > 0 ? Math.min(100, Math.round((d.total / data.total_spent) * 100)) : 0;
+          return (
+            <div key={cat} style={{ marginBottom: 8 }}>
+              <div className="insight-stat" style={{ borderBottom: "none", paddingBottom: 2 }}>
+                <span>{cat} ({d.count} txns)</span>
+                <b>{R(d.total)} ({pct}%)</b>
+              </div>
+              <div style={{ height: 6, background: "var(--line)", border: "1px solid var(--ink)", overflow: "hidden" }}>
+                <div style={{ width: `${pct}%`, height: "100%", background: "var(--acc)" }} />
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {data.hot_categories?.length > 0 && (
@@ -733,8 +789,13 @@ export default function Home() {
 
           {/* Desktop tab bar */}
           <nav className="desktop-tabs" aria-label="Main navigation">
-            {(["chat", "txns", "budget", "goals", "insights"] as const).map((tab) => (
-              <button key={tab} className={activeTab === tab ? "active" : ""} onClick={() => setActiveTab(tab)}>
+            {(["chat", "txns", "budget", "goals", "insights"] as const).map((tab, idx) => (
+              <button
+                key={tab}
+                className={activeTab === tab ? "active" : ""}
+                onClick={() => setActiveTab(tab)}
+                title={`Switch to ${tab} (Alt+${idx + 1})`}
+              >
                 {tab === "chat" ? "💬 Coach" :
                  tab === "txns" ? "📋 Txns" :
                  tab === "budget" ? "📊 Budget" :
