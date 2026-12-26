@@ -262,9 +262,38 @@ function TransactionsPanel({ userId, onUpdate }: { userId: string; onUpdate?: ()
     return matchesCat && matchesQuery;
   });
 
+  const exportCsv = () => {
+    const rows = [["Date", "Description", "Category", "Type", "Amount"]];
+    filtered.forEach((t) => rows.push([t.transaction_date, `"${String(t.description || "").replace(/"/g, '""')}"`, t.category, t.type, String(t.amount)]));
+    const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "finbuddy-transactions.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="panel active" style={{ gap: 8 }}>
-      <div className="section-title">Recent Transactions</div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div className="section-title" style={{ margin: 0 }}>Recent Transactions</div>
+        <button
+          onClick={exportCsv}
+          disabled={filtered.length === 0}
+          style={{
+            padding: "4px 10px",
+            fontSize: 11,
+            fontWeight: 700,
+            border: "2px solid var(--ink)",
+            background: "var(--paper)",
+            cursor: filtered.length ? "pointer" : "not-allowed",
+            boxShadow: "2px 2px 0 var(--ink)",
+          }}
+        >
+          ⬇ Export CSV
+        </button>
+      </div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
         <input
           type="text"
@@ -403,12 +432,34 @@ function BudgetPanel({ userId }: { userId: string }) {
 }
 
 // ── Goals Panel ───────────────────────────────────────────────────────────────
+const CHALLENGES = [
+  { id: "no-swiggy", title: "No-Swiggy Weekend", reward: "+50 XP" },
+  { id: "save-500", title: "Save ₹500 Extra This Week", reward: "+75 XP" },
+  { id: "track-daily", title: "Log Every Expense for 7 Days", reward: "+100 XP" },
+];
+
 function GoalsPanel({ userId }: { userId: string }) {
   const [goals, setGoals] = useState<any[]>([]);
   const [name, setName] = useState("");
   const [target, setTarget] = useState("");
   const [monthly, setMonthly] = useState("");
   const [saving, setSaving] = useState(false);
+  const [doneChallenges, setDoneChallenges] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(`finbuddy_challenges_${userId}`);
+      if (saved) setDoneChallenges(JSON.parse(saved));
+    } catch {}
+  }, [userId]);
+
+  const toggleChallenge = (id: string) => {
+    setDoneChallenges((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      try { localStorage.setItem(`finbuddy_challenges_${userId}`, JSON.stringify(next)); } catch {}
+      return next;
+    });
+  };
 
   const load = () =>
     fetch(`${API}/api/goals/${userId}`).then((r) => r.json()).then(setGoals).catch(() => {});
@@ -469,6 +520,35 @@ function GoalsPanel({ userId }: { userId: string }) {
           </div>
         </div>
       ))}
+
+      <div style={{ background: "var(--paper)", border: "2px solid var(--ink)", padding: 12, marginTop: 4 }}>
+        <div style={{ fontWeight: 700, marginBottom: 8, fontSize: 13 }}>🏆 Weekly Savings Challenges</div>
+        {CHALLENGES.map((c) => {
+          const done = !!doneChallenges[c.id];
+          return (
+            <label
+              key={c.id}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                padding: "6px 0",
+                borderBottom: "1px dashed var(--line)",
+                cursor: "pointer",
+                fontSize: 12,
+                textDecoration: done ? "line-through" : "none",
+                opacity: done ? 0.65 : 1,
+              }}
+            >
+              <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <input type="checkbox" checked={done} onChange={() => toggleChallenge(c.id)} />
+                {c.title}
+              </span>
+              <span style={{ fontWeight: 700, color: "var(--acc)" }}>{c.reward}</span>
+            </label>
+          );
+        })}
+      </div>
     </div>
   );
 }
