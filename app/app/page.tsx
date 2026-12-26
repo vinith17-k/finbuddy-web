@@ -79,6 +79,32 @@ function BudgetRows({ budget }: { budget: BudgetStatus }) {
           <span>{d.pct}%</span>
         </div>
       ))}
+      {/* Quick-Log Floating Action Button when away from Coach */}
+      {activeTab !== "chat" && (
+        <button
+          onClick={() => setActiveTab("chat")}
+          title="Quick Log Expense (Alt+1)"
+          aria-label="Quick Log Expense"
+          style={{
+            position: "fixed",
+            bottom: 76,
+            right: 20,
+            width: 44,
+            height: 44,
+            borderRadius: "50%",
+            border: "2px solid var(--ink)",
+            background: "var(--acc)",
+            color: "#fff",
+            fontSize: 22,
+            fontWeight: 700,
+            cursor: "pointer",
+            boxShadow: "3px 3px 0 var(--ink)",
+            zIndex: 20,
+          }}
+        >
+          +
+        </button>
+      )}
     </>
   );
 }
@@ -204,7 +230,33 @@ function ChatMessage({
                 onCancel={onCancelPending}
               />
             )}
-          </>
+            {/* Quick-Log Floating Action Button when away from Coach */}
+      {activeTab !== "chat" && (
+        <button
+          onClick={() => setActiveTab("chat")}
+          title="Quick Log Expense (Alt+1)"
+          aria-label="Quick Log Expense"
+          style={{
+            position: "fixed",
+            bottom: 76,
+            right: 20,
+            width: 44,
+            height: 44,
+            borderRadius: "50%",
+            border: "2px solid var(--ink)",
+            background: "var(--acc)",
+            color: "#fff",
+            fontSize: 22,
+            fontWeight: 700,
+            cursor: "pointer",
+            boxShadow: "3px 3px 0 var(--ink)",
+            zIndex: 20,
+          }}
+        >
+          +
+        </button>
+      )}
+    </>
         )}
       </div>
     </div>
@@ -565,7 +617,23 @@ function InsightsPanel({ userId }: { userId: string }) {
 
   return (
     <div className="panel active" style={{ gap: 10 }}>
-      <div className="section-title">Spending Insights</div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div className="section-title" style={{ margin: 0 }}>Spending Insights</div>
+        <button
+          onClick={() => window.print()}
+          style={{
+            padding: "4px 10px",
+            fontSize: 11,
+            fontWeight: 700,
+            border: "2px solid var(--ink)",
+            background: "var(--paper)",
+            cursor: "pointer",
+            boxShadow: "2px 2px 0 var(--ink)",
+          }}
+        >
+          🖨️ Print Summary
+        </button>
+      </div>
 
       <div style={{ background: "var(--paper)", border: "2px solid var(--ink)", padding: 12 }}>
         <div style={{ fontWeight: 700, marginBottom: 8, fontSize: 13 }}>{data.period} Summary</div>
@@ -621,6 +689,19 @@ export default function Home() {
 
   const [userId, setUserId] = useState<string>("default");
   const [userName, setUserName] = useState<string>("Vinit");
+
+  // Keyboard shortcuts: Alt+1..5 to switch tabs
+  useEffect(() => {
+    const tabs: ("chat" | "txns" | "budget" | "goals" | "insights")[] = ["chat", "txns", "budget", "goals", "insights"];
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey && e.key >= "1" && e.key <= "5") {
+        e.preventDefault();
+        setActiveTab(tabs[Number(e.key) - 1]);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // ── Toast helper ──────────────────────────────────────────────────────────
   const showToast = (text: string) => {
@@ -1000,6 +1081,32 @@ export default function Home() {
           </button>
         ))}
       </nav>
+      {/* Quick-Log Floating Action Button when away from Coach */}
+      {activeTab !== "chat" && (
+        <button
+          onClick={() => setActiveTab("chat")}
+          title="Quick Log Expense (Alt+1)"
+          aria-label="Quick Log Expense"
+          style={{
+            position: "fixed",
+            bottom: 76,
+            right: 20,
+            width: 44,
+            height: 44,
+            borderRadius: "50%",
+            border: "2px solid var(--ink)",
+            background: "var(--acc)",
+            color: "#fff",
+            fontSize: 22,
+            fontWeight: 700,
+            cursor: "pointer",
+            boxShadow: "3px 3px 0 var(--ink)",
+            zIndex: 20,
+          }}
+        >
+          +
+        </button>
+      )}
     </>
   );
 }

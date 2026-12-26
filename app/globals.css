@@ -223,6 +223,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   outline-offset: 2px;
 }
 
+/* ── Print styles ── */
+@media print {
+  .desktop-tabs, .tab-bar, .side, .head button, .head a, .composer, .chips { display: none !important; }
+  .app { display: block !important; }
+  .main { padding: 0 !important; }
+}
+
 /* ── Panels (transactions, budget, goals, insights) ── */
 .panel { display: none; flex: 1; overflow-y: auto; padding: 10px 4px; }
 .panel.active { display: flex; flex-direction: column; gap: 12px; }
