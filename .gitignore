@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Next.js build
+.next/
+out/
+build/
+
+# Databases & local state
+*.db
+*.sqlite3
+
+# Environment files
+.env*.local
+.env
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+.vercel
+.env*
