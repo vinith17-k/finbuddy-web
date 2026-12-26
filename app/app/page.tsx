@@ -79,32 +79,6 @@ function BudgetRows({ budget }: { budget: BudgetStatus }) {
           <span>{d.pct}%</span>
         </div>
       ))}
-      {/* Quick-Log Floating Action Button when away from Coach */}
-      {activeTab !== "chat" && (
-        <button
-          onClick={() => setActiveTab("chat")}
-          title="Quick Log Expense (Alt+1)"
-          aria-label="Quick Log Expense"
-          style={{
-            position: "fixed",
-            bottom: 76,
-            right: 20,
-            width: 44,
-            height: 44,
-            borderRadius: "50%",
-            border: "2px solid var(--ink)",
-            background: "var(--acc)",
-            color: "#fff",
-            fontSize: 22,
-            fontWeight: 700,
-            cursor: "pointer",
-            boxShadow: "3px 3px 0 var(--ink)",
-            zIndex: 20,
-          }}
-        >
-          +
-        </button>
-      )}
     </>
   );
 }
